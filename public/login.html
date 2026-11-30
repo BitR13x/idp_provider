@@ -1,36 +1,36 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login</title>
+  <title>Sign In</title>
   <link rel="stylesheet" href="/auth.css">
 </head>
 
 <body>
   <div class="login-container">
     <div class="login-card">
-      <h2 class="login-title">Login</h2>
+      <h2 class="login-title">Sign In</h2>
 
       <div id="message"></div>
 
       <form id="loginForm" method="POST">
         <div class="login-form-group">
-          <label class="login-label">Username</label>
+          <label class="login-label" for="username">Username</label>
           <input required id="username" name="username" class="login-input" type="text" placeholder="Enter your username" />
         </div>
 
         <div class="login-form-group">
-          <label class="login-label">Password</label>
+          <label class="login-label" for="password">Password</label>
           <input required id="password" name="password" class="login-input" type="password" placeholder="Enter your password" />
         </div>
 
-        <button class="login-submit-btn" type="submit">Login</button>
+        <button class="login-submit-btn" type="submit">Sign In</button>
       </form>
 
       <div class="login-toggle-container">
-        <a id="registerLink" href="register.html" class="login-toggle-btn">
+        <a id="registerLink" href="/register" class="login-toggle-btn">
           Don't have an account? Register
         </a>
       </div>
@@ -40,11 +40,11 @@
     const urlParams = new URLSearchParams(window.location.search);
     const returnTo = urlParams.get("return_to");
     const error = urlParams.get("error");
-    
+
     if (error) {
       const msgDiv = document.getElementById("message");
       msgDiv.className = "message error";
-      msgDiv.textContent = decodeURIComponent(error);
+      msgDiv.textContent = error;
     }
 
     const form = document.getElementById("loginForm");
