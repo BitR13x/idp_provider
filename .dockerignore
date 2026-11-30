@@ -1,6 +1,15 @@
 node_modules
 idp.sqlite
+*.sqlite
+*.pem
+data
 .env
+.env.*
+!.env.example
 .DS_Store
 dist
 coverage
+.git
+.worktrees
+docs/superpowers
+.superpowers
