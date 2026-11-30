@@ -8,15 +8,12 @@ export class User extends BaseEntity {
     @Column({ unique: true })
     username!: string;
 
-    @Column()
+    @Column({ unique: true })
     email!: string;
-
-/*     @Column({ nullable: true })
-    phone: string; */
 
     @Column()
     hsPassword!: string;
 
-    @CreateDateColumn({ type: "date" })
+    @CreateDateColumn()
     createdAt!: Date;
 }

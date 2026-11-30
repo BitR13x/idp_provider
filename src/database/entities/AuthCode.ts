@@ -5,20 +5,29 @@ import { Client } from "./Client";
 @Entity()
 export class AuthCode extends BaseEntity {
     @PrimaryColumn()
-    code: string;
+    code!: string;
 
-    @ManyToOne(() => User)
-    user: User;
+    @ManyToOne(() => User, { onDelete: "CASCADE" })
+    user!: User;
 
-    @ManyToOne(() => Client)
-    client: Client;
+    @ManyToOne(() => Client, { onDelete: "CASCADE" })
+    client!: Client;
+
+    @Column({ default: "" })
+    redirect_uri!: string;
 
     @Column("simple-array", { nullable: true })
-    scope: string[];
+    scope!: string[];
 
-    @Column({ nullable: true })
-    nonce: string | undefined; // OIDC nonce
+    @Column({ type: "varchar", nullable: true })
+    nonce?: string | null;
+
+    @Column({ type: "varchar", nullable: true })
+    code_challenge?: string | null;
+
+    @Column({ type: "varchar", nullable: true })
+    code_challenge_method?: string | null;
 
     @Column()
-    expiresAt: Date;
+    expiresAt!: Date;
 }
