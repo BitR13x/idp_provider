@@ -1,0 +1,66 @@
+{
+  "clients": [
+    {
+      "id": "workflow-web",
+      "name": "Workflow Web Dashboard",
+      "secret": "change-me-web-client-secret",
+      "isPublic": false,
+      "redirectUris": [
+        "http://localhost:3000/api/auth/callback/oidc"
+      ],
+      "allowedScopes": [
+        "openid",
+        "profile",
+        "email",
+        "workflow:read",
+        "workflow:run"
+      ],
+      "grantTypes": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "defaultAudience": "http://workflow-api"
+    },
+    {
+      "id": "workflow-spa",
+      "name": "Workflow SPA / CLI (PKCE)",
+      "isPublic": true,
+      "redirectUris": [
+        "http://localhost:5173/callback"
+      ],
+      "allowedScopes": [
+        "openid",
+        "profile",
+        "email",
+        "workflow:read"
+      ],
+      "grantTypes": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "defaultAudience": "http://workflow-api"
+    },
+    {
+      "id": "workflow-runner-bot",
+      "name": "Headless Pipeline Runner (M2M)",
+      "secret": "change-me-m2m-runner-secret",
+      "isPublic": false,
+      "redirectUris": [],
+      "allowedScopes": [
+        "workflow:read",
+        "workflow:run"
+      ],
+      "grantTypes": [
+        "client_credentials"
+      ],
+      "defaultAudience": "http://workflow-api"
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@workflow.local",
+      "password": "change-me-admin-password"
+    }
+  ]
+}
