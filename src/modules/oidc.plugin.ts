@@ -203,7 +203,8 @@ export function createOidcPlugin(deps: OidcPluginDependencies) {
             const target = await deps.oidcService.resolveLogoutRedirect(
                 q.post_logout_redirect_uri,
                 q.client_id,
-                q.state
+                q.state,
+                q.id_token_hint
             );
             return redirect(target);
         })
@@ -215,7 +216,8 @@ export function createOidcPlugin(deps: OidcPluginDependencies) {
             const target = await deps.oidcService.resolveLogoutRedirect(
                 fields.post_logout_redirect_uri || q.post_logout_redirect_uri,
                 fields.client_id || q.client_id,
-                fields.state || q.state
+                fields.state || q.state,
+                fields.id_token_hint || q.id_token_hint
             );
             return redirect(target);
         });

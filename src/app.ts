@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import { Elysia, type AnyElysia } from "elysia";
 import { swagger } from "@elysiajs/swagger";
 import type { DataSource } from "typeorm";
 import { loadConfig, type DeepPartial, type IdpConfig } from "./config";
@@ -39,7 +39,7 @@ export interface CreateIdpAppOptions {
 
 export async function createIdpApp(
     options: CreateIdpAppOptions = {}
-): Promise<{ app: Elysia; container: IdpContainer }> {
+): Promise<{ app: AnyElysia; container: IdpContainer }> {
     const resolvedConfig = loadConfig(options.env ?? process.env, options.config);
 
     let ownedDataSource: DataSource | null = null;
@@ -84,7 +84,7 @@ export async function createIdpApp(
         },
     };
 
-    let app = new Elysia().use(createHealthPlugin(container));
+    let app: AnyElysia = new Elysia().use(createHealthPlugin(container));
 
     if (options.enableSwagger ?? resolvedConfig.env !== "test") {
         app = app.use(swagger());

@@ -13,9 +13,9 @@ services:
       DATABASE_URL: postgres://${DB_USER:-postgres}:${DB_PASS:-mysecretpassword}@idp_db:5432/${DB_DATABASE:-idp}
       OIDC_PUBLIC_URL: ${OIDC_PUBLIC_URL:-http://localhost:5000}
       OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:5000/oidc}
-      SESSION_SECRET: ${SESSION_SECRET:-replace-with-strong-32-char-session-secret}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env or environment}
       AUTH_REGISTRATION_MODE: ${AUTH_REGISTRATION_MODE:-invite_token}
-      REGISTER_TOKEN: ${REGISTER_TOKEN:-replace-with-team-invite-token}
+      REGISTER_TOKEN: ${REGISTER_TOKEN:?Set REGISTER_TOKEN in .env or environment}
       OIDC_KEY_DIR: /data/keys
     volumes:
       - idp_data:/data

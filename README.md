@@ -11,9 +11,9 @@ Protect any internal dashboard, legacy HTTP service, or AI/ML tool **without cha
 docker compose -f deploy/docker-compose.forward-auth.yml up --build
 ```
 
-- Unauthenticated browser requests to `http://app.localhost:8080` automatically redirect to `http://auth.localhost:8080/login` and return seamlessly after login.
+- Unauthenticated browser requests to `http://app.localhost:8080` automatically redirect to `/login` and return seamlessly after login (for multi-subdomain production setups such as `auth.corp.internal` + `app.corp.internal`, set `SESSION_COOKIE_DOMAIN=.corp.internal`).
 - Unauthenticated API calls (`Accept: application/json` or `?mode=api`) receive `401 Unauthorized`.
-- Authenticated requests (via `idp_session` cookie or `Authorization: Bearer <access_token>`) pass upstream with `X-Auth-User-Id`, `X-Auth-Username`, `X-Auth-Email`, and `X-Auth-Scopes` headers injected.
+- Authenticated requests (via `idp_session` cookie or `Authorization: Bearer <access_token>`) pass upstream with `X-Auth-User-Id`, `X-Auth-Client-Id`, `X-Auth-Username`, `X-Auth-Email`, and `X-Auth-Scopes` headers injected (always overwriting all five headers to prevent client header spoofing).
 
 ### Mode 2: Standalone Declarative OIDC & M2M Container
 Deploy as a standard OIDC / OAuth 2.0 provider for web apps, SPAs/CLIs (PKCE `S256`), and headless workflow workers (`client_credentials`):

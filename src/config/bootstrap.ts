@@ -57,7 +57,10 @@ export async function bootstrapIdentityStore(
         });
     }
 
-    if (config.bootstrap.filePath && existsSync(config.bootstrap.filePath)) {
+    if (config.bootstrap.filePath) {
+        if (!existsSync(config.bootstrap.filePath)) {
+            throw new Error(`OIDC_BOOTSTRAP_FILE does not exist: ${config.bootstrap.filePath}`);
+        }
         const parsed = JSON.parse(
             readFileSync(config.bootstrap.filePath, "utf8")
         ) as BootstrapDocument;
