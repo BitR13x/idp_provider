@@ -34,3 +34,5 @@ src/config/public.pem
 
 # Finder (MacOS) folder config
 .DS_Store
+# git worktrees
+.worktrees/
