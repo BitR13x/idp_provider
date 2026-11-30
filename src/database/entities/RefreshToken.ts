@@ -5,20 +5,23 @@ import { Client } from "./Client";
 @Entity()
 export class RefreshToken extends BaseEntity {
     @PrimaryGeneratedColumn("uuid")
-    id: string;
+    id!: string;
 
-    @ManyToOne(() => User)
-    user: User;
+    @ManyToOne(() => User, { onDelete: "CASCADE" })
+    user!: User;
 
-    @ManyToOne(() => Client)
-    client: Client;
+    @ManyToOne(() => Client, { onDelete: "CASCADE" })
+    client!: Client;
 
     @Column("simple-array")
-    scope: string[];
+    scope!: string[];
+
+    @Column({ default: "" })
+    audience!: string;
 
     @Column({ default: 1 })
-    version: number;
+    version!: number;
 
     @Column()
-    expiresAt: Date;
+    expiresAt!: Date;
 }
