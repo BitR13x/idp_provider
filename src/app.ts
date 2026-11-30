@@ -11,6 +11,7 @@ import { KeyManager } from "./core/keys";
 import { OidcService } from "./core/oidc.service";
 import type { IdentityStore } from "./core/ports";
 import { TokenService } from "./core/token.service";
+import { createForwardAuthPlugin } from "./modules/forward-auth.plugin";
 import { createHealthPlugin } from "./modules/health.plugin";
 import { createOidcPlugin } from "./modules/oidc.plugin";
 import { createUiPlugin } from "./modules/ui.plugin";
@@ -93,6 +94,9 @@ export async function createIdpApp(
     }
     if (options.enableOidc !== false) {
         app = app.use(createOidcPlugin(container));
+    }
+    if (options.enableForwardAuth !== false) {
+        app = app.use(createForwardAuthPlugin(container));
     }
 
     app = app.get("/", () => "Identity Provider is running. Go to /swagger for API docs.");
