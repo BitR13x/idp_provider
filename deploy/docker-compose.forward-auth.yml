@@ -18,30 +18,34 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 5000
-      OIDC_PUBLIC_URL: http://auth.localhost:8080
-      OIDC_ISSUER: http://auth.localhost:8080/oidc
-      SESSION_SECRET: change-me-strong-32-character-session-secret
-      AUTH_REGISTRATION_MODE: invite_token
-      REGISTER_TOKEN: change-me-invite-token
-      FORWARD_AUTH_ALLOWED_HOSTS: app.localhost:8080,*.localhost:8080
+      OIDC_PUBLIC_URL: http://app.localhost:8080
+      OIDC_ISSUER: http://app.localhost:8080/oidc
+      SESSION_SECRET: ${SESSION_SECRET:-local-forward-auth-demo-secret-32chars}
+      AUTH_REGISTRATION_MODE: ${AUTH_REGISTRATION_MODE:-invite_token}
+      REGISTER_TOKEN: ${REGISTER_TOKEN:-local-forward-auth-invite-token}
+      FORWARD_AUTH_ALLOWED_HOSTS: app.localhost:8080
+      # For multi-subdomain production setups (e.g. auth.corp.internal + app.corp.internal),
+      # set SESSION_COOKIE_DOMAIN=.corp.internal so idp_session is shared across subdomains.
       OIDC_BOOTSTRAP_FILE: /app/bootstrap.json
     volumes:
       - idp_forward_data:/data
       - ./idp.bootstrap.example.json:/app/bootstrap.json:ro
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.idp.rule=Host(`auth.localhost`)"
+      - "traefik.http.routers.idp.rule=Host(`app.localhost`) && (PathPrefix(`/login`) || PathPrefix(`/register`) || PathPrefix(`/logout`) || PathPrefix(`/oidc`) || Path(`/auth.css`) || Path(`/healthz`) || Path(`/readyz`))"
+      - "traefik.http.routers.idp.priority=100"
       - "traefik.http.routers.idp.entrypoints=web"
       - "traefik.http.services.idp.loadbalancer.server.port=5000"
       - "traefik.http.middlewares.idp-forward-auth.forwardauth.address=http://idp:5000/auth/verify"
       - "traefik.http.middlewares.idp-forward-auth.forwardauth.trustForwardHeader=true"
-      - "traefik.http.middlewares.idp-forward-auth.forwardauth.authResponseHeaders=X-Auth-User-Id,X-Auth-Username,X-Auth-Email,X-Auth-Scopes"
+      - "traefik.http.middlewares.idp-forward-auth.forwardauth.authResponseHeaders=X-Auth-User-Id,X-Auth-Client-Id,X-Auth-Username,X-Auth-Email,X-Auth-Scopes"
 
   protected_workflow:
     image: traefik/whoami:v1.10
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.workflow.rule=Host(`app.localhost`)"
+      - "traefik.http.routers.workflow.priority=1"
       - "traefik.http.routers.workflow.entrypoints=web"
       - "traefik.http.routers.workflow.middlewares=idp-forward-auth@docker"
 

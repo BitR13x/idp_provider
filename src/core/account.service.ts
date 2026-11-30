@@ -126,7 +126,7 @@ export class AccountService {
         returnTo: string | undefined,
         requestOrigin?: string
     ): Promise<string> {
-        if (!returnTo || /[\r\n\t\0]/.test(returnTo)) {
+        if (!returnTo || /[\x00-\x1f\x7f]/.test(returnTo)) {
             return "/";
         }
 
@@ -144,7 +144,11 @@ export class AccountService {
             return "/";
         }
 
-        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        if (
+            (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+            parsed.username ||
+            parsed.password
+        ) {
             return "/";
         }
 

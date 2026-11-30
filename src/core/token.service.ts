@@ -122,6 +122,34 @@ export class TokenService {
         };
     }
 
+    public async verifyIdTokenHint(
+        idTokenHint: string
+    ): Promise<{ sub: string; clientId: string } | null> {
+        try {
+            const header = jose.decodeProtectedHeader(idTokenHint);
+            if (header.typ !== "JWT") {
+                return null;
+            }
+            const verifyKey = await this.keyManager.getVerificationKey(header.kid);
+            const { payload, protectedHeader } = await jose.jwtVerify(idTokenHint, verifyKey, {
+                algorithms: ["RS256"],
+                issuer: this.config.oidc.issuer,
+                // OIDC RP-Initiated Logout 1.0 §2: previously issued (expired) ID tokens MUST be accepted
+                clockTolerance: 10 * 365 * 24 * 3600,
+            });
+            if (protectedHeader.typ !== "JWT" || typeof payload.sub !== "string") {
+                return null;
+            }
+            const aud = Array.isArray(payload.aud) ? payload.aud[0] : payload.aud;
+            if (typeof aud !== "string" || !aud) {
+                return null;
+            }
+            return { sub: payload.sub, clientId: aud };
+        } catch {
+            return null;
+        }
+    }
+
     public async issueSessionToken(user: UserRecord): Promise<string> {
         return new jose.SignJWT({
             sub: user.id,

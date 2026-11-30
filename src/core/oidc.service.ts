@@ -471,29 +471,54 @@ export class OidcService {
     public async resolveLogoutRedirect(
         postLogoutRedirectUri?: string,
         clientId?: string,
-        state?: string
+        state?: string,
+        idTokenHint?: string
     ): Promise<string> {
-        if (!postLogoutRedirectUri) {
+        let effectiveClientId = clientId;
+
+        if (idTokenHint) {
+            const hinted = await this.tokenService.verifyIdTokenHint(idTokenHint);
+            if (!hinted) {
+                return "/login";
+            }
+            if (effectiveClientId && effectiveClientId !== hinted.clientId) {
+                return "/login";
+            }
+            effectiveClientId = hinted.clientId;
+        }
+
+        if (!postLogoutRedirectUri || /[\x00-\x1f\x7f]/.test(postLogoutRedirectUri)) {
             return "/login";
         }
 
         let allowed = false;
-        if (postLogoutRedirectUri.startsWith("/") && !postLogoutRedirectUri.startsWith("//") && !postLogoutRedirectUri.startsWith("/\\")) {
+        if (
+            postLogoutRedirectUri.startsWith("/") &&
+            !postLogoutRedirectUri.startsWith("//") &&
+            !postLogoutRedirectUri.startsWith("/\\")
+        ) {
             allowed = true;
-        } else if (clientId) {
-            const client = await this.store.clients.findById(clientId);
+        } else if (effectiveClientId) {
+            let parsedTarget: URL | null = null;
+            try {
+                parsedTarget = new URL(postLogoutRedirectUri);
+            } catch {
+                return "/login";
+            }
+            if (
+                (parsedTarget.protocol !== "http:" && parsedTarget.protocol !== "https:") ||
+                parsedTarget.username ||
+                parsedTarget.password
+            ) {
+                return "/login";
+            }
+
+            const client = await this.store.clients.findById(effectiveClientId);
             if (client) {
-                const targetOrigin = (() => {
-                    try {
-                        return new URL(postLogoutRedirectUri).origin;
-                    } catch {
-                        return null;
-                    }
-                })();
                 allowed = client.redirectUris.some((uri) => {
                     if (uri === postLogoutRedirectUri) return true;
                     try {
-                        return targetOrigin !== null && new URL(uri).origin === targetOrigin;
+                        return new URL(uri).origin === parsedTarget!.origin;
                     } catch {
                         return false;
                     }

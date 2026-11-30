@@ -28,7 +28,6 @@ export async function resolveSessionFromCookie(
 
     const user = await deps.store.users.findById(verified.sub);
     if (!user) {
-        // Stale session referencing a deleted user: clear cookie and treat as logged-out
         clearSessionCookie(cookieBag, deps.config);
         return null;
     }
@@ -44,10 +43,11 @@ export function setSessionCookie(
     cookieBag.idp_session.set({
         value: token,
         httpOnly: true,
-        secure: config.env === "production",
+        secure: config.oidc.cookie.secure,
         sameSite: "lax",
         path: "/",
         maxAge: config.oidc.jwt.sessionTtlSeconds,
+        ...(config.oidc.cookie.domain ? { domain: config.oidc.cookie.domain } : {}),
     });
 }
 
@@ -55,10 +55,11 @@ export function clearSessionCookie(cookieBag: Record<string, any>, config: IdpCo
     cookieBag.idp_session.set({
         value: "",
         httpOnly: true,
-        secure: config.env === "production",
+        secure: config.oidc.cookie.secure,
         sameSite: "lax",
         path: "/",
         maxAge: 0,
+        ...(config.oidc.cookie.domain ? { domain: config.oidc.cookie.domain } : {}),
     });
 }
 

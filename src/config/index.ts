@@ -38,6 +38,10 @@ export interface IdpConfig {
     oidc: {
         issuer: string;
         publicUrl: string;
+        cookie: {
+            domain?: string;
+            secure: boolean;
+        };
         jwt: {
             accessTokenTtlSeconds: number;
             idTokenTtlSeconds: number;
@@ -80,6 +84,18 @@ export interface IdpConfig {
 }
 
 const DEFAULT_SESSION_SECRET = "dev-session-secret-change-me";
+const DEFAULT_REGISTER_TOKEN = "dev-register-token-change-me";
+
+function isPlaceholderSecret(val: string | undefined): boolean {
+    if (!val) return true;
+    const lower = val.trim().toLowerCase();
+    return (
+        lower === DEFAULT_SESSION_SECRET ||
+        lower === DEFAULT_REGISTER_TOKEN ||
+        lower.startsWith("replace-with-") ||
+        lower.startsWith("change-me-")
+    );
+}
 
 function parseBoolean(val: string | undefined, fallback: boolean): boolean {
     if (val === undefined || val === "") return fallback;
@@ -162,13 +178,18 @@ export function loadConfig(
     const refreshTokenTtlSeconds = Number(env.REFRESH_TOKEN_TTL_SECONDS ?? 30 * 24 * 3600);
     const sessionTtlSeconds = Number(env.SESSION_TTL_SECONDS ?? 86400);
 
+    const explicitCookieSecure =
+        env.SESSION_COOKIE_SECURE !== undefined && env.SESSION_COOKIE_SECURE !== ""
+            ? parseBoolean(env.SESSION_COOKIE_SECURE, false)
+            : undefined;
+
     const base: IdpConfig = {
         env: normalizedEnv,
         host,
         port,
         registrationMode,
         registerToken,
-        REGISTER_TOKEN: registerToken || "dev-register-token-change-me",
+        REGISTER_TOKEN: registerToken || DEFAULT_REGISTER_TOKEN,
         forwardAuth: {
             allowedHosts: parseList(env.FORWARD_AUTH_ALLOWED_HOSTS),
         },
@@ -190,6 +211,12 @@ export function loadConfig(
         oidc: {
             issuer,
             publicUrl,
+            cookie: {
+                domain: env.SESSION_COOKIE_DOMAIN?.trim() || undefined,
+                secure:
+                    explicitCookieSecure ??
+                    (normalizedEnv === "production" && publicUrl.startsWith("https://")),
+            },
             jwt: {
                 accessTokenTtlSeconds,
                 idTokenTtlSeconds,
@@ -232,21 +259,55 @@ export function loadConfig(
     };
 
     const merged = mergeDeep(base, overrides);
+    if (
+        explicitCookieSecure === undefined &&
+        overrides?.oidc?.cookie?.secure === undefined
+    ) {
+        merged.oidc.cookie.secure =
+            merged.env === "production" && merged.oidc.publicUrl.startsWith("https://");
+    }
+
     merged.demo = {
         seed: merged.bootstrap.seedDemoClient,
         clientId: merged.bootstrap.demoClientId,
         clientSecret: merged.bootstrap.demoClientSecret,
     };
 
-    if (
-        merged.env === "production" &&
-        (!merged.oidc.jwt.sessionSecret ||
-            merged.oidc.jwt.sessionSecret === DEFAULT_SESSION_SECRET)
-    ) {
-        throw new Error("SESSION_SECRET must be set in production");
+    if (merged.env === "production") {
+        if (isPlaceholderSecret(merged.oidc.jwt.sessionSecret)) {
+            throw new Error("SESSION_SECRET must be set in production");
+        }
+        if (
+            merged.registrationMode === "invite_token" &&
+            isPlaceholderSecret(merged.registerToken)
+        ) {
+            throw new Error(
+                "REGISTER_TOKEN must be set in production when AUTH_REGISTRATION_MODE is invite_token"
+            );
+        }
     }
 
     return merged;
 }
 
-export const config: IdpConfig = loadConfig();
+let cachedDefaultConfig: IdpConfig | null = null;
+
+function getDefaultConfig(): IdpConfig {
+    if (!cachedDefaultConfig) {
+        cachedDefaultConfig = loadConfig();
+    }
+    return cachedDefaultConfig;
+}
+
+// Lazy proxy keeps importing `idp_provider` / `src/config` 100% side-effect-free
+export const config: IdpConfig = new Proxy({} as IdpConfig, {
+    get(_target, prop, receiver) {
+        return Reflect.get(getDefaultConfig(), prop, receiver);
+    },
+    ownKeys() {
+        return Reflect.ownKeys(getDefaultConfig());
+    },
+    getOwnPropertyDescriptor(_target, prop) {
+        return Object.getOwnPropertyDescriptor(getDefaultConfig(), prop);
+    },
+});
