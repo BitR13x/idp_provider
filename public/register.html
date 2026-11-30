@@ -1,75 +1,66 @@
 <!DOCTYPE html>
-<html lang="cs">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registration</title>
-    <link rel="stylesheet" href="/auth.css" />
-  </head>
-  <body>
-    <div class="login-container">
-      <div class="login-card">
-        <h2 class="login-title">Registration</h2>
+<html lang="en">
 
-        <div id="message"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account</title>
+  <link rel="stylesheet" href="/auth.css" />
+</head>
 
-        <form id="registerForm" method="POST">
-          <div class="login-form-group">
-            <label class="login-label">Username</label>
-            <input
-              id="username"
-              name="username"
-              class="login-input"
-              type="text"
-              placeholder="Enter your username"
-              required
-            />
-          </div>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <h2 class="login-title">Create Account</h2>
 
-          <div class="login-form-group">
-            <label class="login-label">Password</label>
-            <input
-              id="password"
-              name="password"
-              class="login-input"
-              type="password"
-              placeholder="Enter your password"
-              required
-            />
-          </div>
+      <div id="message"></div>
 
-          <div class="login-form-group">
-            <label class="login-label">Email</label>
-            <input
-              id="email"
-              name="email"
-              class="login-input"
-              type="email"
-              placeholder="Enter your email"
-              required
-            />
-          </div>
-
-          <button class="login-submit-btn" type="submit">Register</button>
-        </form>
-
-        <div class="login-toggle-container">
-          <a id="loginLink" href="login.html" class="login-toggle-btn">
-            Do you have an account? Login
-          </a>
+      <form id="registerForm" method="POST">
+        <div class="login-form-group">
+          <label class="login-label" for="username">Username</label>
+          <input id="username" name="username" class="login-input" type="text" placeholder="Enter your username" required />
         </div>
+
+        <div class="login-form-group">
+          <label class="login-label" for="email">Email</label>
+          <input id="email" name="email" class="login-input" type="email" placeholder="Enter your email" required />
+        </div>
+
+        <div class="login-form-group">
+          <label class="login-label" for="password">Password</label>
+          <input id="password" name="password" class="login-input" type="password" minlength="8" placeholder="At least 8 characters" required />
+        </div>
+
+        <div class="login-form-group">
+          <label class="login-label" for="invite_token">Invite Token (if required)</label>
+          <input id="invite_token" name="invite_token" class="login-input" type="text" placeholder="Optional unless invite-only" />
+        </div>
+
+        <button class="login-submit-btn" type="submit">Register</button>
+      </form>
+
+      <div class="login-toggle-container">
+        <a id="loginLink" href="/login" class="login-toggle-btn">
+          Already have an account? Sign In
+        </a>
       </div>
     </div>
+  </div>
 
   <script>
     const urlParams = new URLSearchParams(window.location.search);
     const returnTo = urlParams.get("return_to");
+    const inviteToken = urlParams.get("invite_token");
     const error = urlParams.get("error");
 
     if (error) {
       const msgDiv = document.getElementById("message");
       msgDiv.className = "message error";
-      msgDiv.textContent = decodeURIComponent(error);
+      msgDiv.textContent = error;
+    }
+
+    if (inviteToken) {
+      document.getElementById("invite_token").value = inviteToken;
     }
 
     const form = document.getElementById("registerForm");
